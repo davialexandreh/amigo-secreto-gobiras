@@ -5,9 +5,9 @@
 - Site **só de listas de presentes** (o sorteio foi feito em app externo).
 - **24 participantes pré-cadastrados**: cada pessoa escolhe o próprio nome.
 - **Todos veem todas as listas**; para editar, é preciso o PIN do próprio perfil.
-- **PIN de 4 dígitos criado pela própria pessoa no 1º acesso**; o admin reseta pelo painel do Xano.
+- **PIN de 4 dígitos criado pela própria pessoa no 1º acesso**; o admin reseta pelo Supabase.
 - Campos do presente: **nome** (obrigatório) + links, tamanho, cor, faixa de preço, prioridade, observações e foto (opcionais).
-- Stack: **React + Vite** (site estático) → **GitHub Pages**; backend **Xano**.
+- Stack: **React + Vite** (site estático) → **GitHub Pages**; backend **Supabase** (Postgres + Auth + Storage).
 - Visual natalino, mobile-first.
 
 ## 2. Telas
@@ -19,118 +19,118 @@
 
 Depois do PIN, a sessão dura **7 dias** no aparelho (com botão "Sair").
 
-## 3. Xano — Tabelas
+## 3. Arquitetura
 
-### `participante` (Authentication habilitada nesta tabela)
+O site conversa direto com o Supabase (`supabase-js` + chave pública). A segurança fica no banco (RLS), não no navegador.
 
-| Campo | Tipo | Regras |
+**Como o PIN funciona** (sem e-mail e sem senha do Supabase Auth):
+1. Só **ver** listas não exige login.
+2. Ao clicar em "Editar", o site faz `signInAnonymously()`, o que dá ao aparelho um `auth.uid()`.
+3. O site chama a função `criar_pin` ou `entrar` com `participante_id` e PIN.
+4. Se o PIN confere, a função grava em `sessao` o vínculo **`auth.uid()` → participante**, válido por 7 dias.
+5. As políticas RLS (tabela `presente` e bucket `fotos`) liberam escrita só quando o participante dono do registro é o que está em `sessao`.
+
+## 4. Banco — Tabelas (schema `public`, RLS ligado em todas)
+
+### `participante` — público
+| Coluna | Tipo | Regras |
 |---|---|---|
-| id | int | auto |
-| created_at | timestamp | auto |
+| id | bigint identity | PK |
 | nome | text | obrigatório, único |
-| pin | password | opcional (vazio até a pessoa criar) |
-| tem_pin | bool | default `false` |
-| tentativas_falhas | int | default `0` |
-| bloqueado_ate | timestamp | opcional |
+| tem_pin | boolean | default `false` (mantido pelas funções) |
+| created_at | timestamptz | default `now()` |
 
-- Importar os nomes de [`xano/participantes.csv`](../xano/participantes.csv) (coluna `nome`, UTF-8).
-- **Validação de senha**: ajustar o campo `pin` e os inputs `pin` dos endpoints para aceitar 4 dígitos (mínimo 4 caracteres, sem exigir letra, maiúscula ou símbolo).
-
-### `presente`
-
-| Campo | Tipo | Regras |
+### `participante_pin` — privado (RLS sem políticas: só funções acessam)
+| Coluna | Tipo | Regras |
 |---|---|---|
-| id | int | auto |
-| created_at | timestamp | auto |
-| participante_id | table reference → `participante` | obrigatório |
-| nome | text | obrigatório |
-| links | text (**list**) | opcional |
+| participante_id | bigint | PK, FK → `participante` (on delete cascade) |
+| pin_hash | text | `crypt(pin, gen_salt('bf'))` (pgcrypto) |
+| tentativas_falhas | int | default `0` |
+| bloqueado_ate | timestamptz | nulo |
+
+### `sessao` — privado (RLS sem políticas: só funções acessam)
+| Coluna | Tipo | Regras |
+|---|---|---|
+| user_id | uuid | PK, FK → `auth.users` (on delete cascade) |
+| participante_id | bigint | FK → `participante` (on delete cascade) |
+| expira_em | timestamptz | `now() + 7 dias` |
+
+### `presente` — leitura pública, escrita só do dono
+| Coluna | Tipo | Regras |
+|---|---|---|
+| id | bigint identity | PK |
+| participante_id | bigint | FK → `participante` (on delete cascade), obrigatório |
+| nome | text | obrigatório, 1–120 caracteres |
+| links | text[] | default `{}` |
 | tamanho | text | opcional |
 | cor | text | opcional |
 | faixa_preco | text | opcional |
-| prioridade | enum: `alta`, `media`, `baixa` | opcional |
-| observacoes | text | opcional |
-| foto | image | opcional |
+| prioridade | text | `alta` \| `media` \| `baixa` \| nulo (check) |
+| observacoes | text | opcional, máx. 1000 caracteres |
+| foto_path | text | caminho no bucket `fotos`, nulo |
+| created_at / updated_at | timestamptz | default `now()`; `updated_at` por trigger |
 
-## 4. Xano — Endpoints (API group `amigo-secreto`)
+### Participantes (seed)
+Valdemar, Renan, Francielle, Francini, Fernando, Mara, Murilo, Neneca, Beatriz, Gilmara, Seu João, Fernanda, Gilson, Biel, Juninho, Lúcia, Jullya, Mayara, Arleide, Davi, Aline, Flavio, Carolina, Acsa.
 
-**Convenções**
-- **Nunca** retornar `pin`, `tentativas_falhas` e `bloqueado_ate` (customizar o output).
-- 🔒 = *Requires Authentication* com a tabela `participante`; o dono é `auth.id`.
-- Erros via **Precondition**, com o status HTTP indicado.
+## 5. Funções (RPC)
 
-### Públicos
+Todas `security definer` com `set search_path = ''`. Exigem `auth.uid()` não nulo (sessão anônima) e têm `execute` liberado só para `authenticated`.
 
-**`GET /participantes`**
-- Query All Records `participante`, ordenado por `nome` asc.
-- Output: `[{ id, nome, tem_pin }]`
+**Formato de retorno**: `{ ok: boolean, erro?: text, participante?: { id, nome } }`. Falhas **retornam** o JSON em vez de `raise exception`; senão, o rollback desfaria o contador de tentativas.
 
-**`GET /presentes`**
-- Input: `participante_id` (int, opcional).
-- Query All Records `presente`; filtra por `participante_id` se informado; ordenado por `created_at` asc.
-- Output: lista de presentes com todos os campos (`foto` com `url`).
+| Função | Comportamento |
+|---|---|
+| `participante_logado()` → bigint | `participante_id` da `sessao` de `auth.uid()` com `expira_em > now()`, ou nulo. Usada nas políticas RLS. |
+| `criar_pin(p_participante_id, p_pin)` | Valida `^\d{4}$` ("O PIN deve ter 4 números"). Insere em `participante_pin`; se já existir → "Este perfil já tem PIN" (a PK impede corrida). Marca `tem_pin = true`. Faz upsert da `sessao` (7 dias). |
+| `entrar(p_participante_id, p_pin)` | Sem PIN → "PIN ainda não criado". `bloqueado_ate > now()` → "Muitas tentativas. Tente de novo em 15 minutos". PIN errado → `tentativas_falhas + 1`; na 5ª → bloqueia 15 min e zera o contador; retorna "PIN incorreto". PIN certo → zera o contador e faz upsert da `sessao` (7 dias). |
+| `minha_sessao()` | `{ id, nome }` do participante logado, ou nulo. Chamada ao abrir o site. |
+| `sair()` | Apaga a `sessao` de `auth.uid()`. |
+| `resetar_pin(p_participante_id)` | **Só admin** (sem `execute` para `anon`/`authenticated`; rodar no SQL Editor). Apaga `participante_pin` e as sessões do participante e marca `tem_pin = false`. |
 
-### Autenticação
+## 6. Segurança (RLS)
 
-**`POST /auth/criar-pin`**
-- Inputs: `participante_id` (int), `pin` (text).
-1. Precondition: `pin` casa com `^\d{4}$` → **400** "O PIN deve ter 4 números".
-2. Get Record `participante` → não existe: **404**.
-3. Precondition: `tem_pin == false` → **409** "Este perfil já tem PIN".
-4. Edit Record: `pin = input.pin`, `tem_pin = true`.
-5. Create Authentication Token (`participante`, id, expiração `604800` s = 7 dias).
-- Output: `{ authToken, participante: { id, nome } }`
+- `participante`: `select` para todos; sem escrita via API.
+- `participante_pin` e `sessao`: nenhuma política (inacessíveis via API).
+- `presente`:
+  - `select`: todos.
+  - `insert`: `with check (participante_id = participante_logado())`.
+  - `update`: `using` e `with check (participante_id = participante_logado())`.
+  - `delete`: `using (participante_id = participante_logado())`.
+- Rodar o Security Advisor do Supabase depois da migration.
+- **Frontend**: só renderizar links que comecem com `http://` ou `https://` (evita `javascript:`).
 
-**`POST /auth/entrar`**
-- Inputs: `participante_id` (int), `pin` (text).
-1. Get Record `participante` → não existe: **404**.
-2. Precondition: `tem_pin == true` → **409** "PIN ainda não criado".
-3. Precondition: `bloqueado_ate` vazio ou `< agora` → **429** "Muitas tentativas. Tente de novo em 15 minutos".
-4. Validate Password (`input.pin`, `registro.pin`).
-5. **Inválido**: `tentativas_falhas + 1`; ao chegar a 5 → `bloqueado_ate = agora + 15 min` e `tentativas_falhas = 0`. Retornar **401** "PIN incorreto".
-6. **Válido**: `tentativas_falhas = 0`; Create Authentication Token (expiração `604800`).
-- Output: igual ao de `criar-pin`.
+## 7. Storage
 
-### Presentes 🔒
+- Bucket **`fotos`**, público (leitura por URL pública); limite de 2 MB; tipos `image/jpeg`, `image/png` e `image/webp`.
+- Caminho: `{participante_id}/{uuid}.jpg`.
+- Políticas em `storage.objects` (bucket `fotos`): `insert`/`update`/`delete` para `authenticated` quando `(storage.foldername(name))[1] = participante_logado()::text`.
+- O frontend redimensiona a foto (máx. ~1200 px, JPEG) antes de enviar e apaga o arquivo antigo ao trocar a foto ou excluir o presente.
 
-**`POST /presentes`**
-- Inputs: `nome` (obrigatório), `links` (text list), `tamanho`, `cor`, `faixa_preco`, `prioridade` (enum), `observacoes`.
-- Add Record com `participante_id = auth.id`.
-- Output: presente criado.
+## 8. Configuração e operação
 
-**`PATCH /presentes/{presente_id}`**
-- Inputs: os mesmos do POST (o frontend sempre envia **todos**).
-1. Get Record → **404**.
-2. Precondition: `participante_id == auth.id` → **403**.
-3. Edit Record (não altera `foto` nem `participante_id`).
-- Output: presente atualizado.
+**Pelo MCP do Supabase (feito pelo Claude)**: criar o projeto (região São Paulo), migrations (tabelas, funções, RLS, bucket, seed), conferir os advisors e pegar a URL e a chave pública.
 
-**`DELETE /presentes/{presente_id}`**
-1. Get Record → **404**; Precondition dono → **403**.
-2. Delete Record.
-- Output: `{ "ok": true }`
+**Manual no painel (você)**:
+- Authentication → Sign In / Providers → ativar **Allow anonymous sign-ins**.
 
-**`POST /presentes/{presente_id}/foto`**
-- Input: `arquivo` (file resource).
-1. Get Record → **404**; Precondition dono → **403**.
-2. Create Image Metadata (`arquivo`) → Edit Record `foto = metadados`.
-- Output: presente atualizado.
+**Resetar o PIN de alguém**: no SQL Editor, `select resetar_pin(<id>);`.
 
-**`DELETE /presentes/{presente_id}/foto`**
-1. Get Record → **404**; Precondition dono → **403**.
-2. Edit Record `foto = null`.
-- Output: presente atualizado.
+**Plano gratuito**: o projeto **pausa após 7 dias sem acesso**; para reativar, é um clique no painel.
 
-## 5. Xano — Configurações e operação
-
-- **CORS** do API group: permitir `https://davialexandreh.github.io` (ou `*`).
-- **Para o frontend**: Base URL do API group (ex.: `https://xxxx.xano.io/api:abcd`).
-- **Resetar o PIN de alguém**: na tabela `participante`, limpar `pin`, definir `tem_pin = false` e `tentativas_falhas = 0` e limpar `bloqueado_ate`.
-
-## 6. Frontend
+## 9. Frontend
 
 - React + Vite + React Router com **HashRouter** (evita 404 no GitHub Pages ao recarregar).
-- Token no `localStorage`, enviado como `Authorization: Bearer <token>`; um 401 limpa a sessão e pede o PIN de novo.
-- Fotos redimensionadas no navegador (máx. ~1200 px, JPEG) antes do upload.
+- `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (públicas por natureza; a proteção é o RLS).
+- Sessão anônima persistida pelo `supabase-js`; `minha_sessao()` ao carregar; `sair()` + `auth.signOut()` no botão "Sair".
 - Deploy via **GitHub Actions** → GitHub Pages (Settings → Pages → Source: *GitHub Actions*).
 - URL final: `https://davialexandreh.github.io/amigo-secreto-gobiras/`
+- **Dev neste ambiente**: para testar contra o Supabase, o host `<ref>.supabase.co` pode precisar ser liberado na rede do ambiente.
+
+## 10. Próximos passos (nova sessão)
+
+1. Você conecta o Supabase em claude.ai/customize/connectors e abre uma nova sessão.
+2. Claude cria o projeto e aplica as migrations (pasta `supabase/migrations/`).
+3. Você ativa os logins anônimos (anonymous sign-ins) no painel.
+4. Claude desenvolve o frontend e o workflow de deploy.
+5. Você ativa o GitHub Pages; testamos juntos e o link vai para o grupo da família.
