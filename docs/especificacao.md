@@ -146,5 +146,6 @@ Todas (exceto `resetar_pin`) `security definer` com `set search_path = ''`. Exig
 - [x] Projeto Supabase criado; migrations aplicadas (`supabase/migrations/`); advisors conferidos (só avisos esperados pelo desenho).
 - [x] Testes no banco (SQL) e ponta a ponta no navegador: criar senha, bloqueio após 5 erros, RLS entre aparelhos, presente com foto/link, editar, trocar/remover foto (arquivo antigo apagado), apagar, sair/entrar, sessão persistente.
 - [x] Login anônimo ativado no painel.
-- [ ] Criar a branch `main` a partir desta branch e defini-la como padrão (o workflow publica a partir da `main`).
-- [ ] Settings → Pages → Source: **GitHub Actions**; conferir a URL e enviar o link ao grupo.
+- [x] Branch `main` criada e definida como padrão (o workflow publica a partir da `main`).
+- [x] GitHub Pages ativo (Source: GitHub Actions); site no ar e conferido: https://davialexandreh.github.io/amigo-secreto-gobiras/
+- [ ] Enviar o link ao grupo da família.
