@@ -109,7 +109,7 @@ export default function FormPresente() {
     setErro('')
   }
 
-  function tirarFoto() {
+  function removerFotoEscolhida() {
     if (fotoNova) URL.revokeObjectURL(fotoNova.preview)
     setFotoNova(null)
     setRemoverFoto(!!fotoAtual)
@@ -236,8 +236,8 @@ export default function FormPresente() {
                 <button type="button" className="botao botao-secundario" onClick={() => inputFoto.current?.click()}>
                   Trocar foto
                 </button>
-                <button type="button" className="botao botao-secundario" onClick={tirarFoto}>
-                  Tirar a foto
+                <button type="button" className="botao botao-secundario" onClick={removerFotoEscolhida}>
+                  Remover foto
                 </button>
               </div>
             </div>

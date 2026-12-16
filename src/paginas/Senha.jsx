@@ -20,6 +20,7 @@ export default function Senha() {
   const [enviando, setEnviando] = useState(false)
   const [mostrarEsqueci, setMostrarEsqueci] = useState(false)
   const primeiroCampo = useRef(null)
+  const entrouAgora = useRef(false) // evita o redirecionamento automático (sem aviso) logo após entrar
 
   const carregar = useCallback(async () => {
     setErroCarga(false)
@@ -41,7 +42,9 @@ export default function Senha() {
   if (erroCarga) return <ErroCarga aoTentar={carregar} />
   if (pessoa === null) return <NaoEncontrado />
   if (!pessoa || !pronto) return <Carregando />
-  if (participante?.id === pessoa.id) return <Navigate to={`/p/${pessoa.id}`} replace />
+  if (participante?.id === pessoa.id) {
+    return entrouAgora.current ? <Carregando /> : <Navigate to={`/p/${pessoa.id}`} replace />
+  }
 
   async function aoEnviar(e) {
     e.preventDefault()
@@ -50,8 +53,10 @@ export default function Senha() {
     if (criando && senha !== senha2) { setErro('As duas senhas estão diferentes. Digite de novo.'); setSenha2(''); return }
 
     setEnviando(true)
+    entrouAgora.current = true
     const r = criando ? await criarSenha(pessoa.id, senha) : await entrar(pessoa.id, senha)
     setEnviando(false)
+    entrouAgora.current = !!r?.ok
 
     if (r?.ok) {
       navigate(`/p/${pessoa.id}`, {

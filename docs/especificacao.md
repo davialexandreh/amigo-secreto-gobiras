@@ -75,18 +75,18 @@ Valdemar, Renan, Francielle, Francini, Fernando, Mara, Murilo, Neneca, Beatriz, 
 
 ## 5. Funções (RPC)
 
-Todas `security definer` com `set search_path = ''`. Exigem `auth.uid()` não nulo (sessão anônima) e têm `execute` liberado só para `authenticated`.
+Todas (exceto `resetar_pin`) `security definer` com `set search_path = ''`. Exigem `auth.uid()` não nulo (sessão anônima) e têm `execute` liberado só para `authenticated`.
 
 **Formato de retorno**: `{ ok: boolean, erro?: text, participante?: { id, nome } }`. Falhas **retornam** o JSON em vez de `raise exception`; senão, o rollback desfaria o contador de tentativas.
 
 | Função | Comportamento |
 |---|---|
-| `participante_logado()` → bigint | `participante_id` da `sessao` de `auth.uid()` com `expira_em > now()`, ou nulo. Usada nas políticas RLS. |
+| `private.participante_logado()` → bigint | `participante_id` da `sessao` de `auth.uid()` com `expira_em > now()`, ou nulo. Usada nas políticas RLS. Fica no schema `private` (fora da API). |
 | `criar_pin(p_participante_id, p_pin)` | Valida `^\d{4}$` ("O PIN deve ter 4 números"). Insere em `participante_pin`; se já existir → "Este perfil já tem PIN" (a PK impede corrida). Marca `tem_pin = true`. Faz upsert da `sessao` (7 dias). |
-| `entrar(p_participante_id, p_pin)` | Sem PIN → "PIN ainda não criado". `bloqueado_ate > now()` → "Muitas tentativas. Tente de novo em 15 minutos". PIN errado → `tentativas_falhas + 1`; na 5ª → bloqueia 15 min e zera o contador; retorna "PIN incorreto". PIN certo → zera o contador e faz upsert da `sessao` (7 dias). |
+| `entrar(p_participante_id, p_pin)` | Sem PIN → "PIN ainda não criado". `bloqueado_ate > now()` → "Muitas tentativas. Tente de novo em 15 minutos". PIN errado → `tentativas_falhas + 1`; na 5ª → bloqueia 15 min, zera o contador e retorna "PIN incorreto. Muitas tentativas: tente de novo em 15 minutos"; nas demais, "PIN incorreto". PIN certo → zera o contador e faz upsert da `sessao` (7 dias). |
 | `minha_sessao()` | `{ id, nome }` do participante logado, ou nulo. Chamada ao abrir o site. |
 | `sair()` | Apaga a `sessao` de `auth.uid()`. |
-| `resetar_pin(p_participante_id)` | **Só admin** (sem `execute` para `anon`/`authenticated`; rodar no SQL Editor). Apaga `participante_pin` e as sessões do participante e marca `tem_pin = false`. |
+| `resetar_pin(p_participante_id)` | **Só admin** (`security invoker`, sem `execute` para `anon`/`authenticated`; rodar no SQL Editor). Apaga `participante_pin` e as sessões do participante e marca `tem_pin = false`. Presentes são mantidos. |
 
 ## 6. Segurança (RLS)
 
@@ -104,7 +104,8 @@ Todas `security definer` com `set search_path = ''`. Exigem `auth.uid()` não nu
 
 - Bucket **`fotos`**, público (leitura por URL pública); limite de 2 MB; tipos `image/jpeg`, `image/png` e `image/webp`.
 - Caminho: `{participante_id}/{uuid}.jpg`.
-- Políticas em `storage.objects` (bucket `fotos`): `insert`/`update`/`delete` para `authenticated` quando `(storage.foldername(name))[1] = participante_logado()::text`.
+- Políticas em `storage.objects` (bucket `fotos`): `select`/`insert`/`update`/`delete` para `authenticated` quando `(storage.foldername(name))[1] = participante_logado()::text` (o `select` é exigido pela remoção; restrito à própria pasta, sem listagem pública).
+- Check em `presente.foto_path`: precisa começar com `{participante_id}/`.
 - O frontend redimensiona a foto (máx. ~1200 px, JPEG) antes de enviar e apaga o arquivo antigo ao trocar a foto ou excluir o presente.
 
 ## 8. Configuração e operação
@@ -114,23 +115,36 @@ Todas `security definer` com `set search_path = ''`. Exigem `auth.uid()` não nu
 **Manual no painel (você)**:
 - Authentication → Sign In / Providers → ativar **Allow anonymous sign-ins**.
 
-**Resetar o PIN de alguém**: no SQL Editor, `select resetar_pin(<id>);`.
+**Projeto**: `amigo-secreto-gobiras` (ref `hqiiirhiswscqxrkhbcd`, região `sa-east-1` / São Paulo, plano free).
+
+**Resetar o PIN de alguém**: no SQL Editor, `select public.resetar_pin((select id from public.participante where nome = 'Fulano'));`.
 
 **Plano gratuito**: o projeto **pausa após 7 dias sem acesso**; para reativar, é um clique no painel.
 
 ## 9. Frontend
 
 - React + Vite + React Router com **HashRouter** (evita 404 no GitHub Pages ao recarregar).
-- `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (públicas por natureza; a proteção é o RLS).
+- `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no `.env` versionado (públicas por natureza; a proteção é o RLS). Usa a chave *publishable* (`sb_publishable_...`).
 - Sessão anônima persistida pelo `supabase-js`; `minha_sessao()` ao carregar; `sair()` + `auth.signOut()` no botão "Sair".
 - Deploy via **GitHub Actions** → GitHub Pages (Settings → Pages → Source: *GitHub Actions*).
 - URL final: `https://davialexandreh.github.io/amigo-secreto-gobiras/`
 - **Dev neste ambiente**: para testar contra o Supabase, o host `<ref>.supabase.co` pode precisar ser liberado na rede do ambiente.
 
-## 10. Próximos passos (nova sessão)
+## 10. UX (público de todas as idades)
 
-1. Você conecta o Supabase em claude.ai/customize/connectors e abre uma nova sessão.
-2. Claude cria o projeto e aplica as migrations (pasta `supabase/migrations/`).
-3. Você ativa os logins anônimos (anonymous sign-ins) no painel.
-4. Claude desenvolve o frontend e o workflow de deploy.
-5. Você ativa o GitHub Pages; testamos juntos e o link vai para o grupo da família.
+- Fonte base 18 px, botões ≥ 56 px de altura, alto contraste, foco visível; sem animações (respeita "reduzir movimento").
+- Linguagem simples: na tela, "PIN" vira **"senha de 4 números"**; botões com texto (não só ícones); "← Voltar" em todas as telas.
+- Início: instruções "Como montar a minha lista?", busca por nome (ignora acentos), atalho "Ver e editar a minha lista" quando logado.
+- 1º acesso: confirmação **"Você é Fulano?"** antes de criar a senha (evita criar no perfil errado); senha digitada 2x, teclado numérico, opção "Mostrar os números".
+- "Esqueci minha senha": orienta a pedir ao organizador o reset (presentes não se perdem).
+- Formulário: só o nome é obrigatório; campos marcados "(opcional)" com exemplos; prioridade em botões ("Quero muito / Quero / Seria legal"); faixas de preço prontas + "Outro valor"; link aceita texto colado de apps (extrai a URL) e endereço sem `https://`.
+- Confirmações em janela própria para apagar e para sair sem salvar; avisos de sucesso após cada ação.
+- Links abrem como botão "Ver na loja: amazon.com.br"; foto ampliável com toque.
+
+## 11. Status
+
+- [x] Projeto Supabase criado; migrations aplicadas (`supabase/migrations/`); advisors conferidos (só avisos esperados pelo desenho).
+- [x] Testes no banco (SQL) e ponta a ponta no navegador: criar senha, bloqueio após 5 erros, RLS entre aparelhos, presente com foto/link, editar, trocar/remover foto (arquivo antigo apagado), apagar, sair/entrar, sessão persistente.
+- [x] Login anônimo ativado no painel.
+- [ ] Criar a branch `main` a partir desta branch e defini-la como padrão (o workflow publica a partir da `main`).
+- [ ] Settings → Pages → Source: **GitHub Actions**; conferir a URL e enviar o link ao grupo.

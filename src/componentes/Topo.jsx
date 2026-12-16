@@ -6,8 +6,9 @@ export default function Topo() {
   const navigate = useNavigate()
 
   async function aoSair() {
-    await sair()
+    // Navega antes de limpar a sessão, para a página atual não redirecionar para a tela de senha
     navigate('/', { state: { aviso: 'Pronto! Você saiu. Para mexer na sua lista de novo, use sua senha.' } })
+    await sair()
   }
 
   return (
