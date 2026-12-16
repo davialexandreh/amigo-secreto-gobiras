@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { semAcento, porNome, plural } from '../lib/texto.js'
 import { useSessao } from '../sessao.jsx'
+import BarraTopo from '../componentes/BarraTopo.jsx'
+import Avatar from '../componentes/Avatar.jsx'
+import Icone from '../componentes/Icone.jsx'
 import { Carregando, ErroCarga } from '../componentes/Estados.jsx'
 
 export default function Inicio() {
-  const { participante } = useSessao()
+  const { participante, sair } = useSessao()
+  const navigate = useNavigate()
   const [pessoas, setPessoas] = useState(null)
   const [erro, setErro] = useState(false)
   const [busca, setBusca] = useState('')
@@ -15,83 +19,83 @@ export default function Inicio() {
     setErro(false)
     const { data, error } = await supabase.from('participante').select('id, nome, presente(count)')
     if (error) { console.error(error); setErro(true); return }
-    setPessoas(
-      data.map((p) => ({ id: p.id, nome: p.nome, total: p.presente?.[0]?.count ?? 0 })).sort(porNome),
-    )
+    setPessoas(data.map((p) => ({ id: p.id, nome: p.nome, total: p.presente?.[0]?.count ?? 0 })).sort(porNome))
   }, [])
 
   useEffect(() => { carregar() }, [carregar])
 
+  async function aoSair() {
+    navigate('/', { replace: true, state: { aviso: 'Você saiu. Para editar de novo, use sua senha.' } })
+    await sair()
+  }
+
   const filtro = semAcento(busca)
   const visiveis = pessoas?.filter((p) => semAcento(p.nome).includes(filtro)) ?? []
+  const eu = participante && pessoas?.find((p) => p.id === participante.id)
 
   return (
     <>
-      <section className="boas-vindas">
-        <h1>Listas de presentes <span aria-hidden="true">🎁</span></h1>
-        <p>Toque no nome de uma pessoa para ver o que ela gostaria de ganhar.</p>
-      </section>
+      <BarraTopo
+        titulo="Amigo Secreto dos Gobiras"
+        subtitulo="Troca 24/12 · até R$ 50"
+        acoes={participante && (
+          <button type="button" className="botao botao-barra" onClick={aoSair}>
+            <Icone nome="sair" tamanho={20} /> Sair
+          </button>
+        )}
+      />
+      <main className="pagina">
+        <p className="instrucao">Toque em quem você tirou para espiar a lista. Para montar a sua, toque no seu nome.</p>
 
-      {participante && (
-        <Link to={`/p/${participante.id}`} className="botao botao-principal botao-largo">
-          <span aria-hidden="true">📝</span> Ver e editar a minha lista
-        </Link>
-      )}
+        <label className="busca">
+          <Icone nome="busca" />
+          <input
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Procurar nome"
+            aria-label="Procurar nome"
+            autoComplete="off"
+          />
+        </label>
 
-      {!participante && (
-        <details className="ajuda">
-          <summary>Como montar a minha lista?</summary>
-          <ol>
-            <li>Procure o <strong>seu nome</strong> abaixo e toque nele.</li>
-            <li>Toque no botão <strong>“Esta lista é minha”</strong>.</li>
-            <li>Na primeira vez, crie uma <strong>senha de 4 números</strong>. Anote para não esquecer!</li>
-            <li>Toque em <strong>“Adicionar presente”</strong> e preencha.</li>
-          </ol>
-        </details>
-      )}
+        {erro && <ErroCarga aoTentar={carregar} />}
+        {!erro && !pessoas && <Carregando linhas={8} />}
 
-      {erro && <ErroCarga aoTentar={carregar} />}
-      {!erro && !pessoas && <Carregando texto="Carregando os nomes…" />}
+        {eu && !filtro && (
+          <Link to={`/p/${eu.id}`} className="linha linha-minha">
+            <Avatar id={eu.id} nome={eu.nome} />
+            <span className="linha-texto">
+              <span className="linha-nome">Minha lista</span>
+              <span className="linha-sub">{eu.total === 0 ? 'Vazia: toque para adicionar' : plural(eu.total, 'presente', 'presentes')}</span>
+            </span>
+            <Icone nome="seta" className="linha-seta" />
+          </Link>
+        )}
 
-      {pessoas && (
-        <>
-          <div className="campo campo-busca">
-            <label htmlFor="busca">Procurar um nome</label>
-            <input
-              id="busca"
-              type="search"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Digite um nome"
-              autoComplete="off"
-            />
-          </div>
-
-          {visiveis.length === 0 && (
-            <p className="vazio">Nenhum nome encontrado com “{busca}”.</p>
-          )}
-
-          <ul className="grade-pessoas">
-            {visiveis.map((p, i) => (
-              <li key={p.id}>
-                <Link
-                  to={`/p/${p.id}`}
-                  className={`cartao-pessoa ${participante?.id === p.id ? 'eu' : ''}`}
-                >
-                  <span className={`avatar avatar-${i % 3}`} aria-hidden="true">
-                    {p.nome.charAt(0)}
-                  </span>
-                  <span className="cartao-pessoa-nome">{p.nome}</span>
-                  <span className="cartao-pessoa-total">
-                    {p.total === 0 ? 'Nenhum presente' : plural(p.total, 'presente', 'presentes')}
-                  </span>
-                  {participante?.id === p.id && <span className="selo">Você</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+        {pessoas && (
+          <>
+            {visiveis.length === 0 && <p className="vazio">Ninguém com “{busca}”.</p>}
+            <ul className="lista-linhas">
+              {visiveis.map((p) => (
+                <li key={p.id}>
+                  <Link to={`/p/${p.id}`} className="linha">
+                    <Avatar id={p.id} nome={p.nome} />
+                    <span className="linha-texto">
+                      <span className="linha-nome">{p.nome}</span>
+                      <span className="linha-sub">
+                        {p.total === 0 ? 'Ainda sem presentes' : plural(p.total, 'presente', 'presentes')}
+                      </span>
+                    </span>
+                    {participante?.id === p.id && <span className="selo">Você</span>}
+                    <Icone nome="seta" className="linha-seta" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </main>
     </>
   )
 }

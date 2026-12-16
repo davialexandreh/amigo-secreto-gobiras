@@ -6,10 +6,12 @@ import { prepararFoto, novoId } from '../lib/imagem.js'
 import { PRIORIDADES } from '../lib/texto.js'
 import { useSessao } from '../sessao.jsx'
 import Modal from '../componentes/Modal.jsx'
-import { Carregando, ErroCarga, NaoEncontrado, Voltar } from '../componentes/Estados.jsx'
+import { Carregando, ErroCarga, NaoEncontrado } from '../componentes/Estados.jsx'
+import BarraTopo from '../componentes/BarraTopo.jsx'
+import Icone from '../componentes/Icone.jsx'
 
 const MAX_LINKS = 10
-const FAIXAS = ['Até R$ 50', 'R$ 50 a R$ 100', 'R$ 100 a R$ 200', 'Acima de R$ 200']
+const FAIXAS = ['Até R$ 20', 'Até R$ 30', 'Até R$ 50']
 const FORM_VAZIO = { nome: '', links: [''], tamanho: '', cor: '', faixa_preco: '', prioridade: null, observacoes: '' }
 
 class SessaoExpirada extends Error {}
@@ -29,6 +31,8 @@ export default function FormPresente() {
   const [removerFoto, setRemoverFoto] = useState(false)
   const [faixaOutra, setFaixaOutra] = useState(false)
   const [erro, setErro] = useState('')
+  const [erroNome, setErroNome] = useState('')
+  const campoNome = useRef(null)
   const [erroCarga, setErroCarga] = useState(false)
   const [naoEncontrado, setNaoEncontrado] = useState(false)
   const [etapa, setEtapa] = useState('')
@@ -72,7 +76,14 @@ export default function FormPresente() {
 
   useEffect(() => { if (erro) caixaErro.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, [erro])
 
-  if (!pronto) return <Carregando />
+  const casca = (conteudo) => (
+    <>
+      <BarraTopo voltar={`/p/${pid}`} rotuloVoltar="Minha lista" titulo={editando ? 'Editar presente' : 'Novo presente'} />
+      <main className="pagina">{conteudo}</main>
+    </>
+  )
+
+  if (!pronto) return casca(<Carregando linhas={3} />)
   if (!dono) {
     return (
       <Navigate
@@ -82,9 +93,9 @@ export default function FormPresente() {
       />
     )
   }
-  if (naoEncontrado) return <NaoEncontrado />
-  if (erroCarga) return <ErroCarga aoTentar={() => setTentativa((t) => t + 1)} />
-  if (!form) return <Carregando />
+  if (naoEncontrado) return casca(<NaoEncontrado />)
+  if (erroCarga) return casca(<ErroCarga aoTentar={() => setTentativa((t) => t + 1)} />)
+  if (!form) return casca(<Carregando linhas={3} />)
 
   const salvando = etapa !== ''
   const alterado = JSON.stringify(form) !== JSON.stringify(original) || !!fotoNova || removerFoto
@@ -102,7 +113,7 @@ export default function FormPresente() {
     const arquivo = e.target.files?.[0]
     e.target.value = ''
     if (!arquivo) return
-    if (!arquivo.type.startsWith('image/')) { setErro('Esse arquivo não é uma foto. Escolha uma imagem.'); return }
+    if (!arquivo.type.startsWith('image/')) { setErro('Esse arquivo não é uma foto.'); return }
     if (fotoNova) URL.revokeObjectURL(fotoNova.preview)
     setFotoNova({ arquivo, preview: URL.createObjectURL(arquivo) })
     setRemoverFoto(false)
@@ -117,8 +128,8 @@ export default function FormPresente() {
 
   async function tratarFalha(e) {
     console.error(e)
-    if (e?.message === 'grande') return setErro('Essa foto é grande demais. Tente outra foto.')
-    if (e?.message === 'imagem') return setErro('Não foi possível abrir essa foto. Tente outra (JPG ou PNG).')
+    if (e?.message === 'grande') return setErro('Foto grande demais. Tente outra.')
+    if (e?.message === 'imagem') return setErro('Não deu para abrir essa foto. Tente outra.')
     const { data: sessao, error } = await supabase.rpc('minha_sessao')
     if (!error && sessao?.id !== pid) {
       setExpirou(true)
@@ -135,7 +146,13 @@ export default function FormPresente() {
     e.preventDefault()
     setErro('')
     const nome = form.nome.trim()
-    if (!nome) { setErro('Escreva o nome do presente.'); return }
+    if (!nome) {
+      setErroNome('Escreva o nome do presente.')
+      campoNome.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      campoNome.current?.focus({ preventScroll: true })
+      return
+    }
+    setErroNome('')
 
     const links = []
     for (const [i, texto] of form.links.entries()) {
@@ -172,19 +189,21 @@ export default function FormPresente() {
       }
 
       setEtapa('Salvando…')
+      let idSalvo = Number(presenteId)
       if (editando) {
         const { data, error } = await supabase.from('presente').update(dados).eq('id', Number(presenteId)).select('id')
         if (error) throw error
         if (!data?.length) throw new SessaoExpirada()
       } else {
-        const { error } = await supabase.from('presente').insert({ ...dados, participante_id: pid })
+        const { data, error } = await supabase.from('presente').insert({ ...dados, participante_id: pid }).select('id').single()
         if (error) throw error
+        idSalvo = data.id
       }
 
       if (fotoAtual && (caminhoNovo || removerFoto)) {
         await supabase.storage.from('fotos').remove([fotoAtual])
       }
-      navigate(voltarPara, { state: { aviso: editando ? 'Presente atualizado!' : 'Presente adicionado à sua lista!' } })
+      navigate(voltarPara, { state: { aviso: editando ? 'Presente atualizado!' : 'Anotado! Presente na lista.', destaque: idSalvo } })
     } catch (falha) {
       if (caminhoNovo) await supabase.storage.from('fotos').remove([caminhoNovo])
       setEtapa('')
@@ -201,7 +220,7 @@ export default function FormPresente() {
       if (error) throw error
       if (!data?.length) throw new SessaoExpirada()
       if (fotoAtual) await supabase.storage.from('fotos').remove([fotoAtual])
-      navigate(voltarPara, { state: { aviso: 'Presente apagado da sua lista.' } })
+      navigate(voltarPara, { state: { aviso: 'Presente apagado.' } })
     } catch (falha) {
       setEtapa('')
       await tratarFalha(falha)
@@ -213,18 +232,16 @@ export default function FormPresente() {
     else navigate(voltarPara)
   }
 
-  return (
+  return casca(
     <>
-      <Voltar para={voltarPara}>Voltar para minha lista</Voltar>
-      <h1>{editando ? 'Mudar presente' : 'Novo presente'}</h1>
-      <p className="subtitulo">Só o nome é obrigatório. O resto ajuda quem vai te dar o presente.</p>
-
-      <form className="formulario" onSubmit={salvar} noValidate>
+      <form className="painel formulario" onSubmit={salvar} noValidate>
         <div className="campo">
-          <label htmlFor="nome">Nome do presente <span className="obrigatorio">(obrigatório)</span></label>
-          <p className="campo-dica" id="nome-dica">Exemplo: perfume, camisa do time, livro, panela…</p>
-          <input id="nome" type="text" value={form.nome} onChange={mudar('nome')} maxLength={120}
-            aria-describedby="nome-dica" autoComplete="off" required />
+          <label htmlFor="nome">Nome do presente</label>
+          <input id="nome" ref={campoNome} type="text" value={form.nome} maxLength={120}
+            onChange={(e) => { setForm({ ...form, nome: e.target.value }); if (erroNome) setErroNome('') }}
+            placeholder="Ex.: perfume, livro, camisa do time" autoComplete="off" required
+            aria-invalid={erroNome ? 'true' : undefined} aria-describedby={erroNome ? 'nome-erro' : undefined} />
+          {erroNome && <p className="erro-campo" id="nome-erro" role="alert">{erroNome}</p>}
         </div>
 
         <fieldset className="campo">
@@ -233,17 +250,17 @@ export default function FormPresente() {
             <div className="foto-previa">
               <img src={urlFoto} alt="Foto do presente" />
               <div className="linha-botoes">
-                <button type="button" className="botao botao-secundario" onClick={() => inputFoto.current?.click()}>
-                  Trocar foto
+                <button type="button" className="botao botao-contorno" onClick={() => inputFoto.current?.click()}>
+                  <Icone nome="camera" /> Trocar
                 </button>
-                <button type="button" className="botao botao-secundario" onClick={removerFotoEscolhida}>
-                  Remover foto
+                <button type="button" className="botao botao-contorno" onClick={removerFotoEscolhida}>
+                  <Icone nome="lixeira" /> Remover
                 </button>
               </div>
             </div>
           ) : (
-            <button type="button" className="botao botao-secundario botao-largo botao-foto" onClick={() => inputFoto.current?.click()}>
-              <span aria-hidden="true">📷</span> Adicionar uma foto
+            <button type="button" className="botao botao-contorno botao-largo botao-foto" onClick={() => inputFoto.current?.click()}>
+              <Icone nome="camera" /> Adicionar foto
             </button>
           )}
           <input ref={inputFoto} type="file" accept="image/*" onChange={escolherFoto} hidden />
@@ -251,7 +268,6 @@ export default function FormPresente() {
 
         <fieldset className="campo">
           <legend>Link da loja <span className="opcional">(opcional)</span></legend>
-          <p className="campo-dica">Copie o endereço do produto no site (Amazon, Shopee, Mercado Livre…) e cole aqui.</p>
           {form.links.map((link, i) => (
             <div className="linha-link" key={i}>
               <input
@@ -259,143 +275,112 @@ export default function FormPresente() {
                 inputMode="url"
                 value={link}
                 onChange={(e) => mudarLink(i, e.target.value)}
-                placeholder="https://"
+                placeholder="Cole o link aqui"
                 aria-label={`Link ${i + 1}`}
                 autoComplete="off"
                 maxLength={2000}
               />
               {(form.links.length > 1 || link) && (
-                <button type="button" className="botao botao-pequeno botao-secundario" onClick={() => removerLink(i)}
-                  aria-label={`Apagar link ${i + 1}`}>
-                  Apagar
+                <button type="button" className="botao botao-icone" onClick={() => removerLink(i)} aria-label={`Apagar link ${i + 1}`}>
+                  <Icone nome="lixeira" />
                 </button>
               )}
             </div>
           ))}
-          {form.links.length < MAX_LINKS && (
+          {form.links.length < MAX_LINKS && form.links[form.links.length - 1] && (
             <button type="button" className="botao-texto" onClick={() => setForm({ ...form, links: [...form.links, ''] })}>
-              ＋ Adicionar outro link
+              <Icone nome="mais" tamanho={20} /> Outro link
             </button>
           )}
         </fieldset>
 
         <fieldset className="campo">
-          <legend>Quanto você quer este presente? <span className="opcional">(opcional)</span></legend>
+          <legend>Quanto você quer? <span className="opcional">(opcional)</span></legend>
           <div className="opcoes">
-            {[...PRIORIDADES, { valor: null, rotulo: 'Não informar', estrelas: '' }].map((p) => (
+            {[...PRIORIDADES, { valor: null, rotulo: 'Não informar', estrelas: 0 }].map((p) => (
               <label key={p.valor ?? 'nenhuma'} className={`opcao ${form.prioridade === p.valor ? 'marcada' : ''}`}>
-                <input
-                  type="radio"
-                  name="prioridade"
-                  checked={form.prioridade === p.valor}
-                  onChange={() => setForm({ ...form, prioridade: p.valor })}
-                />
-                {p.estrelas && <span className="estrelas" aria-hidden="true">{p.estrelas}</span>} {p.rotulo}
+                <input type="radio" name="prioridade" checked={form.prioridade === p.valor}
+                  onChange={() => setForm({ ...form, prioridade: p.valor })} />
+                {p.rotulo}
               </label>
             ))}
           </div>
         </fieldset>
 
         <fieldset className="campo">
-          <legend>Faixa de preço <span className="opcional">(opcional)</span></legend>
+          <legend>Preço <span className="opcional">(opcional)</span></legend>
           <div className="opcoes">
             {FAIXAS.map((f) => (
               <label key={f} className={`opcao ${!faixaOutra && form.faixa_preco === f ? 'marcada' : ''}`}>
-                <input
-                  type="radio"
-                  name="faixa"
-                  checked={!faixaOutra && form.faixa_preco === f}
-                  onChange={() => { setFaixaOutra(false); setForm({ ...form, faixa_preco: f }) }}
-                />
+                <input type="radio" name="faixa" checked={!faixaOutra && form.faixa_preco === f}
+                  onChange={() => { setFaixaOutra(false); setForm({ ...form, faixa_preco: f }) }} />
                 {f}
               </label>
             ))}
             <label className={`opcao ${faixaOutra ? 'marcada' : ''}`}>
-              <input
-                type="radio"
-                name="faixa"
-                checked={faixaOutra}
-                onChange={() => { setFaixaOutra(true); setForm({ ...form, faixa_preco: '' }) }}
-              />
-              Outro valor
+              <input type="radio" name="faixa" checked={faixaOutra}
+                onChange={() => { setFaixaOutra(true); setForm({ ...form, faixa_preco: '' }) }} />
+              Outro
             </label>
             <label className={`opcao ${!faixaOutra && !form.faixa_preco ? 'marcada' : ''}`}>
-              <input
-                type="radio"
-                name="faixa"
-                checked={!faixaOutra && !form.faixa_preco}
-                onChange={() => { setFaixaOutra(false); setForm({ ...form, faixa_preco: '' }) }}
-              />
+              <input type="radio" name="faixa" checked={!faixaOutra && !form.faixa_preco}
+                onChange={() => { setFaixaOutra(false); setForm({ ...form, faixa_preco: '' }) }} />
               Não informar
             </label>
           </div>
           {faixaOutra && (
             <input type="text" value={form.faixa_preco} onChange={mudar('faixa_preco')} maxLength={100}
-              aria-label="Escreva a faixa de preço" placeholder="Ex.: uns R$ 80" autoFocus />
+              aria-label="Escreva o preço" placeholder="Ex.: uns R$ 40" autoFocus />
           )}
         </fieldset>
 
-        <div className="campo">
-          <label htmlFor="tamanho">Tamanho <span className="opcional">(opcional)</span></label>
-          <p className="campo-dica" id="tamanho-dica">Exemplo: M, GG, 42, 38</p>
-          <input id="tamanho" type="text" value={form.tamanho} onChange={mudar('tamanho')} maxLength={100}
-            aria-describedby="tamanho-dica" autoComplete="off" />
-        </div>
-
-        <div className="campo">
-          <label htmlFor="cor">Cor <span className="opcional">(opcional)</span></label>
-          <p className="campo-dica" id="cor-dica">Exemplo: azul, preto, qualquer cor</p>
-          <input id="cor" type="text" value={form.cor} onChange={mudar('cor')} maxLength={100}
-            aria-describedby="cor-dica" autoComplete="off" />
+        <div className="campos-duplos">
+          <div className="campo">
+            <label htmlFor="tamanho">Tamanho <span className="opcional">(opcional)</span></label>
+            <input id="tamanho" type="text" value={form.tamanho} onChange={mudar('tamanho')} maxLength={100}
+              placeholder="Ex.: M, 42" autoComplete="off" />
+          </div>
+          <div className="campo">
+            <label htmlFor="cor">Cor <span className="opcional">(opcional)</span></label>
+            <input id="cor" type="text" value={form.cor} onChange={mudar('cor')} maxLength={100}
+              placeholder="Ex.: azul" autoComplete="off" />
+          </div>
         </div>
 
         <div className="campo">
           <label htmlFor="observacoes">Observações <span className="opcional">(opcional)</span></label>
-          <p className="campo-dica" id="obs-dica">Algo a mais que ajude: marca, modelo, onde comprar…</p>
-          <textarea id="observacoes" rows={4} value={form.observacoes} onChange={mudar('observacoes')}
-            maxLength={1000} aria-describedby="obs-dica" />
-          <p className="contador">{form.observacoes.length} de 1000 letras</p>
+          <textarea id="observacoes" rows={3} value={form.observacoes} onChange={mudar('observacoes')}
+            maxLength={1000} placeholder="Marca, modelo, onde achar…" />
+          {form.observacoes.length > 800 && <p className="contador">{form.observacoes.length} de 1000 letras</p>}
         </div>
 
         {erro && <p className="erro" role="alert" ref={caixaErro}>{erro}</p>}
 
         <div className="acoes-formulario">
           <button type="submit" className="botao botao-principal botao-largo" disabled={salvando}>
-            {salvando ? etapa : <><span aria-hidden="true">✔</span> Salvar presente</>}
+            {salvando ? etapa : <><Icone nome="check" /> Salvar</>}
           </button>
-          <button type="button" className="botao botao-secundario botao-largo" onClick={cancelar} disabled={salvando}>
+          <button type="button" className="botao botao-contorno botao-largo" onClick={cancelar} disabled={salvando}>
             Cancelar
           </button>
-          {editando && (
-            <button type="button" className="botao botao-perigo-contorno botao-largo" onClick={() => setModal('apagar')} disabled={salvando}>
-              <span aria-hidden="true">🗑</span> Apagar este presente
-            </button>
-          )}
         </div>
+        {editando && (
+          <button type="button" className="botao botao-perigo-contorno botao-largo" onClick={() => setModal('apagar')} disabled={salvando}>
+            <Icone nome="lixeira" /> Apagar presente
+          </button>
+        )}
       </form>
 
       {modal === 'apagar' && (
-        <Modal
-          titulo="Apagar este presente?"
-          confirmar="Sim, apagar"
-          cancelar="Não, manter"
-          perigo
-          aoConfirmar={apagar}
-          aoCancelar={() => setModal(null)}
-        >
-          <p>“{original?.nome}” vai sair da sua lista. Não dá para desfazer.</p>
+        <Modal titulo="Apagar este presente?" confirmar="Sim, apagar" cancelar="Não, manter" perigo
+          aoConfirmar={apagar} aoCancelar={() => setModal(null)}>
+          <p><strong>{original?.nome}</strong> sai da sua lista. Não dá para desfazer.</p>
         </Modal>
       )}
       {modal === 'cancelar' && (
-        <Modal
-          titulo="Sair sem salvar?"
-          confirmar="Sair sem salvar"
-          cancelar="Continuar editando"
-          perigo
-          aoConfirmar={() => navigate(voltarPara)}
-          aoCancelar={() => setModal(null)}
-        >
-          <p>As mudanças que você fez não serão guardadas.</p>
+        <Modal titulo="Sair sem salvar?" confirmar="Sair sem salvar" cancelar="Continuar editando" perigo
+          aoConfirmar={() => navigate(voltarPara)} aoCancelar={() => setModal(null)}>
+          <p>O que você mudou não vai ser guardado.</p>
         </Modal>
       )}
     </>

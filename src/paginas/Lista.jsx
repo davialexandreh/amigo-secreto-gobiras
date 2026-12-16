@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { supabase, fotoUrl } from '../lib/supabase.js'
 import { linkSeguro, rotuloLink } from '../lib/links.js'
 import { porPrioridade, prioridadeInfo, plural } from '../lib/texto.js'
 import { useSessao } from '../sessao.jsx'
-import { Carregando, ErroCarga, NaoEncontrado, Voltar } from '../componentes/Estados.jsx'
+import BarraTopo from '../componentes/BarraTopo.jsx'
+import Avatar from '../componentes/Avatar.jsx'
+import Icone, { Estrelas } from '../componentes/Icone.jsx'
+import { Carregando, ErroCarga, PaginaNaoEncontrada } from '../componentes/Estados.jsx'
 
 export default function Lista() {
   const { id } = useParams()
@@ -14,6 +17,8 @@ export default function Lista() {
   const [presentes, setPresentes] = useState(null)
   const [erro, setErro] = useState(false)
   const [fotoAberta, setFotoAberta] = useState(null)
+  const location = useLocation()
+  const [destaque] = useState(() => location.state?.destaque ?? null)
 
   const carregar = useCallback(async () => {
     setErro(false)
@@ -29,123 +34,129 @@ export default function Lista() {
 
   useEffect(() => { carregar() }, [carregar])
 
-  if (erro) return <ErroCarga aoTentar={carregar} />
-  if (pessoa === null) return <NaoEncontrado />
-  if (!pessoa || !presentes || !pronto) return <Carregando />
+  if (pessoa === null) return <PaginaNaoEncontrada />
 
-  const dono = participante?.id === pessoa.id
+  const carregado = pessoa && presentes && pronto
+  const dono = carregado && participante?.id === pessoa.id
 
   return (
     <>
-      <Voltar para="/">Ver todas as listas</Voltar>
+      <BarraTopo
+        voltar="/"
+        rotuloVoltar="Todos os nomes"
+        inicio={pessoa && <Avatar id={pessoa.id} nome={pessoa.nome} grande />}
+        titulo={!pessoa ? 'Carregando…' : dono ? 'Minha lista' : pessoa.nome}
+        subtitulo={presentes && (presentes.length === 0 ? 'Ainda sem presentes' : plural(presentes.length, 'presente', 'presentes'))}
+      />
+      <main className={`pagina ${dono ? 'pagina-com-acao' : ''}`}>
+        {erro && <ErroCarga aoTentar={carregar} />}
+        {!erro && !carregado && <Carregando linhas={2} tipo="cartao" />}
 
-      <section className="cabecalho-lista">
-        <h1>{dono ? 'Minha lista' : `Lista de ${pessoa.nome}`}</h1>
-        <p className="subtitulo">
-          {presentes.length === 0 ? 'Nenhum presente ainda' : plural(presentes.length, 'presente', 'presentes')}
-        </p>
-      </section>
+        {carregado && presentes.length === 0 && (
+          <div className="estado">
+            <Icone nome="presente" tamanho={44} />
+            {dono
+              ? <p>Sua lista está vazia. Bora pedir o primeiro presente?</p>
+              : <p>{pessoa.nome} ainda não pediu nada. Volte mais tarde!</p>}
+          </div>
+        )}
 
-      {dono ? (
-        <div className="painel-dono">
-          <p>Esta é a sua lista. Você pode adicionar, mudar ou apagar presentes.</p>
-          <Link to={`/p/${pessoa.id}/novo`} className="botao botao-principal botao-largo">
-            <span aria-hidden="true">＋</span> Adicionar presente
+        {carregado && presentes.length > 0 && (
+          <ul className="lista-presentes">
+            {presentes.map((p) => (
+              <CartaoPresente key={p.id} presente={p} dono={dono} aoAbrirFoto={setFotoAberta} recem={p.id === destaque} />
+            ))}
+          </ul>
+        )}
+
+        {carregado && !dono && (
+          <Link to={`/p/${pessoa.id}/senha`} className="botao botao-contorno botao-largo lista-minha-acao">
+            <Icone nome="cadeado" /> É você, {pessoa.nome}? Editar lista
           </Link>
-        </div>
-      ) : (
-        <Link to={`/p/${pessoa.id}/senha`} className="botao botao-secundario botao-largo">
-          <span aria-hidden="true">✏️</span> Esta lista é minha — quero editar
-        </Link>
-      )}
+        )}
 
-      {presentes.length === 0 ? (
-        <div className="vazio">
-          <p className="estado-icone" aria-hidden="true">🎁</p>
-          {dono ? (
-            <p>Sua lista está vazia. Toque em <strong>“Adicionar presente”</strong> para começar.</p>
-          ) : (
-            <p>{pessoa.nome} ainda não adicionou presentes. Volte mais tarde!</p>
-          )}
-        </div>
-      ) : (
-        <ul className="lista-presentes">
-          {presentes.map((p) => (
-            <CartaoPresente
-              key={p.id}
-              presente={p}
-              dono={dono}
-              aoAbrirFoto={setFotoAberta}
-            />
-          ))}
-        </ul>
-      )}
+        {dono && (
+          <div className="acao-fixa">
+            <Link to={`/p/${pessoa.id}/novo`} className="botao botao-principal botao-largo">
+              <Icone nome="mais" /> Adicionar presente
+            </Link>
+          </div>
+        )}
+      </main>
 
-      {fotoAberta && (
-        <div className="foto-ampliada" onClick={() => setFotoAberta(null)} role="dialog" aria-modal="true" aria-label="Foto ampliada">
-          <img src={fotoAberta.url} alt={fotoAberta.nome} />
-          <button type="button" className="botao botao-claro">Fechar foto</button>
-        </div>
-      )}
+      {fotoAberta && <FotoAmpliada foto={fotoAberta} aoFechar={() => setFotoAberta(null)} />}
     </>
   )
 }
 
-function CartaoPresente({ presente: p, dono, aoAbrirFoto }) {
+function CartaoPresente({ presente: p, dono, aoAbrirFoto, recem }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (recem) ref.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [recem])
   const prioridade = prioridadeInfo(p.prioridade)
   const url = fotoUrl(p.foto_path)
   const links = (p.links || []).filter(linkSeguro)
-  const detalhes = [
-    ['Tamanho', p.tamanho],
-    ['Cor', p.cor],
-    ['Preço', p.faixa_preco],
-  ].filter(([, v]) => v)
+  const campos = [['Tamanho', p.tamanho], ['Cor', p.cor], ['Preço', p.faixa_preco]].filter(([, v]) => v)
 
   return (
-    <li className="cartao-presente">
+    <li className={`presente ${recem ? 'recem' : ''}`} ref={ref}>
       {url && (
-        <button
-          type="button"
-          className="cartao-presente-foto"
-          onClick={() => aoAbrirFoto({ url, nome: p.nome })}
-          aria-label={`Ampliar foto de ${p.nome}`}
-        >
+        <button type="button" className="presente-foto" onClick={() => aoAbrirFoto({ url, nome: p.nome })}
+          aria-label={`Ver foto maior: ${p.nome}`}>
           <img src={url} alt="" loading="lazy" />
         </button>
       )}
-      <div className="cartao-presente-corpo">
+      <div className="presente-corpo">
         <h2>{p.nome}</h2>
         {prioridade && (
           <p className={`prioridade prioridade-${p.prioridade}`}>
-            <span aria-hidden="true">{prioridade.estrelas}</span> {prioridade.rotulo}
+            <Estrelas quantas={prioridade.estrelas} /> {prioridade.rotulo}
           </p>
         )}
-        {detalhes.length > 0 && (
-          <dl className="detalhes">
-            {detalhes.map(([rotulo, valor]) => (
-              <div key={rotulo}>
-                <dt>{rotulo}:</dt>
-                <dd>{valor}</dd>
-              </div>
+        {campos.length > 0 && (
+          <dl className="campos">
+            {campos.map(([rotulo, valor]) => (
+              <div key={rotulo}><dt>{rotulo}</dt><dd>{valor}</dd></div>
             ))}
           </dl>
         )}
         {p.observacoes && <p className="observacoes">{p.observacoes}</p>}
-        {links.length > 0 && (
-          <div className="links">
+        {(links.length > 0 || dono) && (
+          <div className="presente-acoes">
             {links.map((link, i) => (
-              <a key={i} href={link} target="_blank" rel="noopener noreferrer nofollow" className="botao botao-link">
-                <span aria-hidden="true">🛒</span> Ver na loja: {rotuloLink(link)}
+              <a key={i} href={link} target="_blank" rel="noopener noreferrer nofollow" className="botao botao-loja">
+                <Icone nome="externo" />
+                <span className="loja-texto"><span>Ver na loja</span><span className="loja">{rotuloLink(link)}</span></span>
               </a>
             ))}
+            {dono && (
+              <Link to={`/p/${p.participante_id}/presente/${p.id}`} className="botao botao-contorno">
+                <Icone nome="lapis" /> Editar
+              </Link>
+            )}
           </div>
-        )}
-        {dono && (
-          <Link to={`/p/${p.participante_id}/presente/${p.id}`} className="botao botao-secundario botao-largo">
-            <span aria-hidden="true">✏️</span> Mudar ou apagar
-          </Link>
         )}
       </div>
     </li>
+  )
+}
+
+function FotoAmpliada({ foto, aoFechar }) {
+  const botao = useRef(null)
+  useEffect(() => {
+    botao.current?.focus()
+    const tecla = (e) => { if (e.key === 'Escape') aoFechar() }
+    document.addEventListener('keydown', tecla)
+    return () => document.removeEventListener('keydown', tecla)
+  }, [aoFechar])
+
+  return (
+    <div className="foto-ampliada" onClick={aoFechar} role="dialog" aria-modal="true" aria-label={`Foto: ${foto.nome}`}>
+      <img src={foto.url} alt={foto.nome} />
+      <button ref={botao} type="button" className="botao botao-claro">
+        <Icone nome="fechar" /> Fechar
+      </button>
+    </div>
   )
 }

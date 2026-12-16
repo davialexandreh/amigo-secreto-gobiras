@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T21:05:00Z",
+  "title": "Design System: Amigo Secreto dos Gobiras",
+  "extensions": {
+    "colorMeta": {
+      "pinheiro": {
+        "role": "primary",
+        "displayName": "Verde-Pinheiro",
+        "canonical": "#0e4630",
+        "tonalRamp": [
+          "#0a2a1d",
+          "#0e4630",
+          "#165c40",
+          "#2b7a58",
+          "#5a9e7e",
+          "#9cc8b1",
+          "#cfe6da",
+          "#e2f0e8"
+        ]
+      },
+      "pinheiro-2": {
+        "role": "primary",
+        "displayName": "Pinheiro Hover",
+        "canonical": "#165c40"
+      },
+      "pinheiro-claro": {
+        "role": "primary",
+        "displayName": "Pinheiro Claro",
+        "canonical": "#e2f0e8"
+      },
+      "vermelho": {
+        "role": "secondary",
+        "displayName": "Vermelho de Laço",
+        "canonical": "#c0262d",
+        "tonalRamp": [
+          "#4a0e11",
+          "#7a171c",
+          "#9e1d23",
+          "#c0262d",
+          "#d9555a",
+          "#eb9194",
+          "#f5c4c5",
+          "#fbe5e5"
+        ]
+      },
+      "vermelho-escuro": {
+        "role": "secondary",
+        "displayName": "Vermelho Escuro",
+        "canonical": "#9e1d23"
+      },
+      "vermelho-claro": {
+        "role": "secondary",
+        "displayName": "Vermelho Claro",
+        "canonical": "#fbe5e5"
+      },
+      "fundo": {
+        "role": "neutral",
+        "displayName": "Branco Quente",
+        "canonical": "#f7f6f2",
+        "tonalRamp": [
+          "#262420",
+          "#4a4740",
+          "#6e6a61",
+          "#8c8577",
+          "#b5afa3",
+          "#dcd8cf",
+          "#ebe8e1",
+          "#f7f6f2"
+        ]
+      },
+      "superficie": {
+        "role": "neutral",
+        "displayName": "Branco",
+        "canonical": "#ffffff"
+      },
+      "texto": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#15201b"
+      },
+      "texto-2": {
+        "role": "neutral",
+        "displayName": "Tinta Suave",
+        "canonical": "#4a5852"
+      },
+      "borda": {
+        "role": "neutral",
+        "displayName": "Borda",
+        "canonical": "#dcd8cf"
+      },
+      "borda-forte": {
+        "role": "neutral",
+        "displayName": "Borda Forte",
+        "canonical": "#8c8577"
+      },
+      "foco": {
+        "role": "tertiary",
+        "displayName": "Amarelo-Foco",
+        "canonical": "#f2b705"
+      },
+      "pinheiro-texto-suave": {
+        "role": "primary",
+        "displayName": "Texto Suave no Pinheiro",
+        "canonical": "#cfe6da"
+      },
+      "foto-fundo": {
+        "role": "neutral",
+        "displayName": "Fundo de Foto",
+        "canonical": "#f3f1ec"
+      },
+      "esqueleto": {
+        "role": "neutral",
+        "displayName": "Esqueleto",
+        "canonical": "#e9e5dc"
+      },
+      "media-fundo": {
+        "role": "tertiary",
+        "displayName": "Âmbar de Prioridade (fundo)",
+        "canonical": "#fbf1dc"
+      },
+      "media-texto": {
+        "role": "tertiary",
+        "displayName": "Âmbar de Prioridade (texto)",
+        "canonical": "#7a4a0c"
+      }
+    },
+    "typographyMeta": {
+      "titulo": {
+        "displayName": "Titulo",
+        "purpose": "Nome no cabeçalho, títulos de painel e modal."
+      },
+      "nome": {
+        "displayName": "Nome",
+        "purpose": "Nome na linha da lista inicial."
+      },
+      "presente": {
+        "displayName": "Presente",
+        "purpose": "Nome do presente no cartão."
+      },
+      "corpo": {
+        "displayName": "Corpo",
+        "purpose": "Instruções e observações."
+      },
+      "rotulo": {
+        "displayName": "Rotulo",
+        "purpose": "Botões, rótulos de campo, chips, valores."
+      },
+      "pequeno": {
+        "displayName": "Pequeno",
+        "purpose": "Contagens, domínio da loja, prioridade, termos de detalhe."
+      },
+      "senha": {
+        "displayName": "Senha",
+        "purpose": "Somente o campo de senha de 4 números."
+      }
+    },
+    "shadows": [
+      {
+        "name": "acao-fixa",
+        "value": "0 4px 14px rgba(158, 29, 35, 0.3)",
+        "purpose": "Botão vermelho fixo no rodapé."
+      },
+      {
+        "name": "aviso",
+        "value": "0 6px 20px rgba(21, 32, 27, 0.3)",
+        "purpose": "Toast."
+      },
+      {
+        "name": "modal",
+        "value": "0 16px 40px rgba(0,0,0,0.3)",
+        "purpose": "Modal sobre véu rgba(12, 18, 15, 0.6)."
+      },
+      {
+        "name": "anel-avatar",
+        "value": "0 0 0 3px rgba(255,255,255,0.85)",
+        "purpose": "Avatar grande no cabeçalho."
+      },
+      {
+        "name": "anel-foco",
+        "value": "0 0 0 3px #f2b705",
+        "purpose": "Foco de campos; demais focáveis usam outline 3px #f2b705, offset 2px."
+      }
+    ],
+    "motion": [
+      {
+        "name": "cor",
+        "value": "160ms ease-out",
+        "purpose": "Transições de fundo e borda em botões, linhas e chips."
+      },
+      {
+        "name": "toque",
+        "value": "transform 80ms ease-out, scale(0.98)",
+        "purpose": "Botão pressionado."
+      },
+      {
+        "name": "aviso-subir",
+        "value": "220ms cubic-bezier(0.2, 0.8, 0.2, 1), translateY(12px)→0 + fade",
+        "purpose": "Entrada do toast."
+      },
+      {
+        "name": "destaque-recem",
+        "value": "1.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s, translateY(8px) + anel 4px rgba(192,38,45,0.55)",
+        "purpose": "Presente recém-salvo, uma vez."
+      },
+      {
+        "name": "esqueleto-pulsar",
+        "value": "1.2s ease-in-out infinite alternate, opacidade 1→0.55",
+        "purpose": "Carregamento."
+      },
+      {
+        "name": "reduzir-movimento",
+        "value": "prefers-reduced-motion: reduce → animation/transition none",
+        "purpose": "Desliga todo movimento."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "largo",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão Principal",
+      "kind": "button",
+      "refersTo": "botao-principal",
+      "description": "Ação principal da tela, vermelho cheio; um por tela.",
+      "html": "<button class=\"ds-botao ds-botao-principal\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></svg>Adicionar presente</button>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-botao{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:var(--alvo);padding:.6rem 1.2rem;border:2px solid transparent;border-radius:var(--raio);font:inherit;font-weight:700;cursor:pointer;transition:background-color 160ms ease-out,border-color 160ms ease-out,transform 80ms ease-out} .ds-botao:active{transform:scale(.98)} .ds-botao:focus-visible{outline:3px solid var(--foco);outline-offset:2px} .ds-botao-principal{background:var(--vermelho);color:#fff} .ds-botao-principal:hover{background:var(--vermelho-escuro)}"
+    },
+    {
+      "name": "Botão Contorno",
+      "kind": "button",
+      "refersTo": "botao-contorno",
+      "description": "Ação secundária: editar lista, cancelar.",
+      "html": "<button class=\"ds-botao ds-botao-contorno\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/></svg>Editar lista</button>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-botao{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:var(--alvo);padding:.6rem 1.2rem;border:2px solid transparent;border-radius:var(--raio);font:inherit;font-weight:700;cursor:pointer;transition:background-color 160ms ease-out,border-color 160ms ease-out,transform 80ms ease-out} .ds-botao:active{transform:scale(.98)} .ds-botao:focus-visible{outline:3px solid var(--foco);outline-offset:2px} .ds-botao-contorno{background:var(--superficie);color:var(--pinheiro);border-color:var(--pinheiro)} .ds-botao-contorno:hover{background:var(--pinheiro-claro)}"
+    },
+    {
+      "name": "Botão Loja",
+      "kind": "button",
+      "refersTo": "botao-loja",
+      "description": "Abre o link da loja, com o domínio abaixo.",
+      "html": "<a class=\"ds-botao ds-botao-loja\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h6v6\"/><path d=\"M20 4 10 14\"/><path d=\"M18 14v6H4V6h6\"/></svg><span class=\"ds-loja-texto\">Ver na loja<span class=\"ds-loja\">mercadolivre.com.br</span></span></a>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-botao{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:var(--alvo);padding:.6rem 1.2rem;border:2px solid transparent;border-radius:var(--raio);font:inherit;font-weight:700;cursor:pointer;transition:background-color 160ms ease-out,border-color 160ms ease-out,transform 80ms ease-out} .ds-botao:active{transform:scale(.98)} .ds-botao:focus-visible{outline:3px solid var(--foco);outline-offset:2px} .ds-botao-loja{background:var(--pinheiro);color:#fff;justify-content:flex-start;text-decoration:none;width:100%} .ds-botao-loja:hover{background:var(--pinheiro-2)} .ds-loja-texto{display:flex;flex-direction:column;line-height:1.2;text-align:left} .ds-loja{font-weight:400;font-size:.875rem;color:#cfe6da}"
+    },
+    {
+      "name": "Barra do Topo com Fita",
+      "kind": "nav",
+      "refersTo": "barra-topo",
+      "description": "Cabeçalho pinheiro com a fita listrada vermelho/branco, o único enfeite.",
+      "html": "<header class=\"ds-barra\"><div class=\"ds-barra-c\"><h1>Amigo Secreto dos Gobiras</h1><p>Troca 24/12 · até R$ 50</p></div></header>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-barra{position:relative;background:var(--pinheiro);color:#fff;padding-bottom:8px} .ds-barra::after{content:'';position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(-45deg,var(--vermelho) 0 10px,#fff 10px 20px)} .ds-barra-c{padding:1rem} .ds-barra h1{margin:0;font-size:1.625rem;font-weight:800;line-height:1.15;letter-spacing:-.01em} .ds-barra p{margin:.2rem 0 0;color:#cfe6da;font-weight:600}"
+    },
+    {
+      "name": "Linha de Nome",
+      "kind": "custom",
+      "refersTo": "linha-nome",
+      "description": "Pessoa como contato: avatar com inicial, nome, contagem, seta.",
+      "html": "<ul class=\"ds-linhas\"><li><a class=\"ds-linha\" href=\"#\"><span class=\"ds-avatar\" style=\"background:#c0262d\">V</span><span class=\"ds-lt\"><span class=\"ds-ln\">Valdemar</span><span class=\"ds-ls\">2 presentes</span></span><span class=\"ds-seta\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 6 6 6-6 6\"/></svg></span></a></li><li><a class=\"ds-linha\" href=\"#\"><span class=\"ds-avatar\" style=\"background:#13573f\">R</span><span class=\"ds-lt\"><span class=\"ds-ln\">Renan</span><span class=\"ds-ls\">Lista vazia</span></span><span class=\"ds-seta\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 6 6 6-6 6\"/></svg></span></a></li></ul>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-linhas{list-style:none;margin:0;padding:0;background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);overflow:hidden} .ds-linhas li+li .ds-linha{border-top:1px solid var(--borda)} .ds-linha{display:flex;align-items:center;gap:.9rem;min-height:72px;padding:.6rem .75rem .6rem 1rem;color:var(--texto);text-decoration:none;background:var(--superficie);transition:background-color 160ms ease-out} .ds-linha:hover{background:#faf9f6} .ds-linha:focus-visible{outline:3px solid var(--foco);outline-offset:-3px} .ds-avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:#fff;font-weight:800;font-size:1.1875rem;flex:none} .ds-lt{flex:1;display:flex;flex-direction:column} .ds-ln{font-size:1.1875rem;font-weight:700;line-height:1.2} .ds-ls{color:var(--texto-2);font-size:.875rem} .ds-seta{color:var(--borda-forte);display:flex}"
+    },
+    {
+      "name": "Cartão de Presente",
+      "kind": "card",
+      "refersTo": "cartao-presente",
+      "description": "Foto primeiro, depois nome, prioridade e detalhes.",
+      "html": "<article class=\"ds-presente\"><div class=\"ds-foto\"></div><div class=\"ds-corpo\"><h2>Caneca personalizada</h2><span class=\"ds-prio\">★★★ Quero muito</span><dl class=\"ds-campos\"><div><dt>Cor</dt><dd>Vermelha</dd></div><div><dt>Preço</dt><dd>Até R$ 30</dd></div></dl></div></article>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-presente{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);overflow:hidden;max-width:400px} .ds-foto{aspect-ratio:4/3;background:#f3f1ec} .ds-corpo{padding:1rem;display:grid;gap:.75rem} .ds-corpo h2{margin:0;font-size:1.1875rem;font-weight:800;line-height:1.25} .ds-prio{justify-self:start;font-weight:700;font-size:.875rem;padding:.2rem .75rem .2rem .55rem;border-radius:999px;background:var(--vermelho-claro);color:var(--vermelho-escuro)} .ds-campos{display:grid;grid-template-columns:1fr 1fr;margin:0;border:1px solid var(--borda);border-radius:10px;overflow:hidden} .ds-campos div{padding:.5rem .75rem} .ds-campos div+div{border-left:1px solid var(--borda)} .ds-campos dt{font-size:.875rem;color:var(--texto-2)} .ds-campos dd{margin:0;font-weight:700}"
+    },
+    {
+      "name": "Campo de Texto",
+      "kind": "input",
+      "refersTo": "entrada",
+      "description": "Entrada grande com rótulo acima e anel amarelo de foco.",
+      "html": "<label class=\"ds-campo\">Nome do presente<input class=\"ds-entrada\" type=\"text\" placeholder=\"Ex.: chinelo 42\"></label>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-campo{display:grid;gap:.4rem;font-weight:700} .ds-entrada{width:100%;min-height:var(--alvo);padding:.7rem .9rem;font:inherit;font-weight:400;color:var(--texto);background:var(--superficie);border:2px solid var(--borda-forte);border-radius:12px;box-sizing:border-box} .ds-entrada::placeholder{color:#6b7973} .ds-entrada:focus{outline:none;border-color:var(--pinheiro);box-shadow:0 0 0 3px var(--foco)}"
+    },
+    {
+      "name": "Busca",
+      "kind": "input",
+      "refersTo": "busca",
+      "description": "Pílula de busca de nomes.",
+      "html": "<label class=\"ds-busca\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" placeholder=\"Procurar nome\"></label>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-busca{display:flex;align-items:center;gap:.6rem;height:var(--alvo);padding:0 1rem;background:var(--superficie);border:2px solid var(--borda);border-radius:999px;color:var(--texto-2)} .ds-busca:focus-within{border-color:var(--pinheiro)} .ds-busca input{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--texto);outline:none}"
+    },
+    {
+      "name": "Chips de Opção",
+      "kind": "chip",
+      "refersTo": "opcao",
+      "description": "Escolha única em pílula; marcada vira pinheiro cheio.",
+      "html": "<div class=\"ds-opcoes\"><label class=\"ds-opcao ds-marcada\">Até R$ 30</label><label class=\"ds-opcao\">Até R$ 50</label></div>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-opcoes{display:flex;flex-wrap:wrap;gap:.5rem} .ds-opcao{display:inline-flex;align-items:center;min-height:48px;padding:.4rem 1rem;border:2px solid var(--borda-forte);border-radius:999px;background:var(--superficie);font-weight:700;cursor:pointer;transition:background-color 160ms ease-out,border-color 160ms ease-out} .ds-opcao:hover{border-color:var(--pinheiro)} .ds-marcada{background:var(--pinheiro);border-color:var(--pinheiro);color:#fff}"
+    },
+    {
+      "name": "Aviso",
+      "kind": "custom",
+      "refersTo": "aviso",
+      "description": "Toast escuro no rodapé que sobe em 220 ms.",
+      "html": "<div class=\"ds-aviso\" role=\"status\"><span class=\"ds-ic\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12l5 5L20 7\"/></svg></span><span>Presente salvo!</span></div>",
+      "css": ":host{--pinheiro:#0e4630;--pinheiro-2:#165c40;--pinheiro-claro:#e2f0e8;--vermelho:#c0262d;--vermelho-escuro:#9e1d23;--vermelho-claro:#fbe5e5;--fundo:#f7f6f2;--superficie:#fff;--texto:#15201b;--texto-2:#4a5852;--borda:#dcd8cf;--borda-forte:#8c8577;--foco:#f2b705;--raio:14px;--alvo:56px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:18px;line-height:1.45;color:var(--texto)} .ds-aviso{display:flex;align-items:center;gap:.6rem;max-width:608px;padding:.7rem 1rem;background:var(--texto);color:#fff;font-weight:700;border-radius:12px;box-shadow:0 6px 20px rgba(21,32,27,.3);animation:ds-subir 220ms cubic-bezier(.2,.8,.2,1)} .ds-ic{color:#7fd6a6;display:flex} @keyframes ds-subir{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}} @media (prefers-reduced-motion:reduce){.ds-aviso{animation:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Grupo da Família no Natal",
+    "overview": "Natal tradicional (verde-pinheiro, vermelho de laço, branco) executado com o acabamento de um app que toda a família já sabe usar: o WhatsApp. O enfeite é um só, a fita listrada vermelho/branco que arremata o cabeçalho verde; todo o resto é lista em linhas, cartão branco, botão grande e ícone de traço único. Quem compra vê a foto do presente primeiro; quem monta a lista sempre tem uma ação principal óbvia.\n\nO sistema recusa o \"site de Natal genérico\": emoji no lugar de ícone, fundo creme pontilhado, grade de cards com sombra suave, textos explicativos longos, cara de anúncio ou loja. A legibilidade para idosos manda em toda escolha: base de 18 px, alvos de 56 px, contraste AA, nada que dependa só de cor ou ícone.",
+    "keyCharacteristics": [
+      "Cabeçalho verde-pinheiro com fita listrada de 8 px: o único ornamento natalino.",
+      "Listas em linhas de 72 px, como contatos: avatar com inicial, nome, contagem, seta.",
+      "Uma família tipográfica (Atkinson Hyperlegible Next), só pesos 400, 700 e 800.",
+      "Superfícies brancas planas com borda fina sobre um branco quente; sombra só no que flutua.",
+      "Vermelho reservado à ação principal e à prioridade alta."
+    ],
+    "rules": [
+      {
+        "name": "The Um Enfeite Rule",
+        "body": "A fita listrada vermelho/branco (45°, faixas de 10 px, 8 px de altura) sob o cabeçalho é o único ornamento natalino. Sem flocos, sem emoji decorativo, sem texturas de fundo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Vermelho é Ação Rule",
+        "body": "Vermelho cheio só aparece no botão principal da tela, na fita e em sinais de erro/prioridade alta. Se há dois botões vermelhos cheios no mesmo viewport, um deles está errado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Só Flutua Quem Sai do Lugar Rule",
+        "body": "Cartões, linhas e painéis nunca têm sombra; só o que está fixo ou sobreposto (botão de rodapé, aviso, modal) ganha profundidade.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** manter todo alvo de toque com no mínimo 48 px e os botões de ação em 56 px (`--alvo`).",
+      "**Do** usar só ícones SVG de traço único (24 px, traço 2, `currentColor`) e sempre acompanhados de texto.",
+      "**Do** mostrar a foto do presente antes de qualquer texto no cartão, em 4:3 com `contain` sobre #f3f1ec.",
+      "**Do** apresentar pessoas como linhas de 72 px com avatar de inicial, no estilo lista de contatos.",
+      "**Do** usar o anel amarelo de foco (#f2b705, 3 px) em todo elemento focável.",
+      "**Do** dar à prioridade estrelas + texto além da cor."
+    ],
+    "donts": [
+      "**Don't** usar emoji como ícone ou enfeite.",
+      "**Don't** adicionar ornamentos natalinos além da fita listrada do cabeçalho (sem flocos, texturas, fundo creme pontilhado).",
+      "**Don't** colocar sombra em cartões, linhas ou painéis; sombra é só para o que flutua.",
+      "**Don't** usar texto abaixo de 0.875rem (≈ 15,75 px) nem segunda família tipográfica.",
+      "**Don't** pôr mais de um botão vermelho cheio por tela.",
+      "**Don't** fazer a interface parecer loja: nada de preço em destaque, selos de oferta ou grades de produto."
+    ]
+  }
+}

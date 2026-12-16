@@ -12,9 +12,9 @@ export function plural(n, um, varios) {
 }
 
 export const PRIORIDADES = [
-  { valor: 'alta', rotulo: 'Quero muito', estrelas: '★★★' },
-  { valor: 'media', rotulo: 'Quero', estrelas: '★★' },
-  { valor: 'baixa', rotulo: 'Seria legal', estrelas: '★' },
+  { valor: 'alta', rotulo: 'Quero muito', estrelas: 3 },
+  { valor: 'media', rotulo: 'Quero', estrelas: 2 },
+  { valor: 'baixa', rotulo: 'Seria legal', estrelas: 1 },
 ]
 
 export function prioridadeInfo(valor) {

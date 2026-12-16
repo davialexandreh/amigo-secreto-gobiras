@@ -1,10 +1,18 @@
 import { Link } from 'react-router-dom'
+import Icone from './Icone.jsx'
+import BarraTopo from './BarraTopo.jsx'
 
-export function Carregando({ texto = 'Carregando…' }) {
+// Esqueleto de carregamento em linhas (no lugar de um spinner no meio da tela)
+export function Carregando({ linhas = 6, tipo = 'linha' }) {
   return (
-    <div className="estado" role="status" aria-live="polite">
-      <div className="spinner" aria-hidden="true" />
-      <p>{texto}</p>
+    <div className={`esqueleto esqueleto-${tipo}`} role="status" aria-live="polite">
+      <span className="sr-only">Carregando…</span>
+      {Array.from({ length: linhas }, (_, i) => (
+        <div key={i} className="esqueleto-item" aria-hidden="true">
+          <span className="esqueleto-bola" />
+          <span className="esqueleto-barras"><span /><span /></span>
+        </div>
+      ))}
     </div>
   )
 }
@@ -12,8 +20,8 @@ export function Carregando({ texto = 'Carregando…' }) {
 export function ErroCarga({ aoTentar }) {
   return (
     <div className="estado" role="alert">
-      <p className="estado-icone" aria-hidden="true">📡</p>
-      <p>Não foi possível carregar. Confira a internet.</p>
+      <Icone nome="wifi" tamanho={40} />
+      <p>Não deu para carregar. Confira a internet.</p>
       <button type="button" className="botao botao-principal" onClick={aoTentar}>
         Tentar de novo
       </button>
@@ -24,17 +32,18 @@ export function ErroCarga({ aoTentar }) {
 export function NaoEncontrado() {
   return (
     <div className="estado">
-      <p className="estado-icone" aria-hidden="true">🔍</p>
-      <p>Página não encontrada.</p>
-      <Link to="/" className="botao botao-principal">Ver todas as listas</Link>
+      <Icone nome="busca" tamanho={40} />
+      <p>Essa página não existe.</p>
+      <Link to="/" className="botao botao-principal">Ver todos os nomes</Link>
     </div>
   )
 }
 
-export function Voltar({ para, children }) {
+export function PaginaNaoEncontrada() {
   return (
-    <Link to={para} className="voltar">
-      <span aria-hidden="true">←</span> {children}
-    </Link>
+    <>
+      <BarraTopo voltar="/" rotuloVoltar="Todos os nomes" titulo="Ops!" />
+      <main className="pagina"><NaoEncontrado /></main>
+    </>
   )
 }

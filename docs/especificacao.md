@@ -132,14 +132,14 @@ Todas (exceto `resetar_pin`) `security definer` com `set search_path = ''`. Exig
 
 ## 10. UX (público de todas as idades)
 
-- Fonte base 18 px, botões ≥ 56 px de altura, alto contraste, foco visível; sem animações (respeita "reduzir movimento").
-- Linguagem simples: na tela, "PIN" vira **"senha de 4 números"**; botões com texto (não só ícones); "← Voltar" em todas as telas.
-- Início: instruções "Como montar a minha lista?", busca por nome (ignora acentos), atalho "Ver e editar a minha lista" quando logado.
-- 1º acesso: confirmação **"Você é Fulano?"** antes de criar a senha (evita criar no perfil errado); senha digitada 2x, teclado numérico, opção "Mostrar os números".
-- "Esqueci minha senha": orienta a pedir ao organizador o reset (presentes não se perdem).
-- Formulário: só o nome é obrigatório; campos marcados "(opcional)" com exemplos; prioridade em botões ("Quero muito / Quero / Seria legal"); faixas de preço prontas + "Outro valor"; link aceita texto colado de apps (extrai a URL) e endereço sem `https://`.
-- Confirmações em janela própria para apagar e para sair sem salvar; avisos de sucesso após cada ação.
-- Links abrem como botão "Ver na loja: amazon.com.br"; foto ampliável com toque.
+Visual: **Natal tradicional com acabamento de WhatsApp** (redesign com a skill Impeccable; decisões em `PRODUCT.md`, `DESIGN.md` e `.impeccable/surfaces/src.md`).
+
+- Cabeçalho verde-pinheiro com fita listrada vermelho/branco (único enfeite); fundo branco quente; vermelho só na ação principal.
+- Fonte única Atkinson Hyperlegible Next (feita para leitura fácil), base 18 px; botões ≥ 56 px; ícones SVG (sem emoji).
+- Início: lista de nomes no estilo contatos do WhatsApp, busca sem acento, "Minha lista" fixada no topo quando logado.
+- Lista: foto do presente primeiro; campos rotulados (Tamanho, Cor, Preço); botão "Ver na loja"; dono tem "Adicionar presente" fixo no rodapé; o presente salvo é destacado na lista.
+- Senha: "Você é Fulano?" antes de criar; textos curtos e brincalhões; erro mostrado junto do campo.
+- Formulário: só o nome é obrigatório; preço em opções até R$ 50; confirmação para apagar e para sair sem salvar.
 
 ## 11. Status
 

@@ -3,7 +3,10 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useSessao } from '../sessao.jsx'
 import CampoSenha from '../componentes/CampoSenha.jsx'
-import { Carregando, ErroCarga, NaoEncontrado, Voltar } from '../componentes/Estados.jsx'
+import BarraTopo from '../componentes/BarraTopo.jsx'
+import Avatar from '../componentes/Avatar.jsx'
+import Icone from '../componentes/Icone.jsx'
+import { Carregando, ErroCarga, PaginaNaoEncontrada } from '../componentes/Estados.jsx'
 
 export default function Senha() {
   const { id } = useParams()
@@ -39,18 +42,33 @@ export default function Senha() {
     if (pedindoSenha) primeiroCampo.current?.focus()
   }, [pedindoSenha])
 
-  if (erroCarga) return <ErroCarga aoTentar={carregar} />
-  if (pessoa === null) return <NaoEncontrado />
-  if (!pessoa || !pronto) return <Carregando />
-  if (participante?.id === pessoa.id) {
-    return entrouAgora.current ? <Carregando /> : <Navigate to={`/p/${pessoa.id}`} replace />
+  const barra = (
+    <BarraTopo
+      voltar={`/p/${pid}`}
+      rotuloVoltar={pessoa ? `Lista de ${pessoa.nome}` : 'Voltar'}
+      inicio={pessoa && <Avatar id={pessoa.id} nome={pessoa.nome} grande />}
+      titulo={pessoa ? (criando ? 'Primeiro acesso' : 'Editar minha lista') : 'Carregando…'}
+    />
+  )
+
+  if (pessoa === null) return <PaginaNaoEncontrada />
+  if (erroCarga || !pessoa || !pronto || participante?.id === pessoa.id) {
+    if (pessoa && participante?.id === pessoa.id && !entrouAgora.current) {
+      return <Navigate to={`/p/${pessoa.id}`} replace />
+    }
+    return (
+      <>
+        {barra}
+        <main className="pagina">{erroCarga ? <ErroCarga aoTentar={carregar} /> : <Carregando linhas={1} tipo="cartao" />}</main>
+      </>
+    )
   }
 
   async function aoEnviar(e) {
     e.preventDefault()
     setErro('')
     if (senha.length !== 4) { setErro('A senha precisa ter 4 números.'); return }
-    if (criando && senha !== senha2) { setErro('As duas senhas estão diferentes. Digite de novo.'); setSenha2(''); return }
+    if (criando && senha !== senha2) { setErro('As duas senhas ficaram diferentes. Digite de novo.'); setSenha2(''); return }
 
     setEnviando(true)
     entrouAgora.current = true
@@ -61,7 +79,7 @@ export default function Senha() {
     if (r?.ok) {
       navigate(`/p/${pessoa.id}`, {
         replace: true,
-        state: { aviso: criando ? 'Senha criada! Agora você já pode montar sua lista.' : `Olá, ${pessoa.nome}! Agora você pode editar sua lista.` },
+        state: { aviso: criando ? 'Senha criada! Agora é só montar a lista.' : `Oi, ${pessoa.nome}! Pode editar sua lista.` },
       })
       return
     }
@@ -77,7 +95,7 @@ export default function Senha() {
       setPessoa({ ...pessoa, tem_pin: false })
       setConfirmouIdentidade(true)
       setSenha(''); setSenha2('')
-      setErro('Sua senha foi apagada. Crie uma nova senha.')
+      setErro('Sua senha foi apagada. Crie uma nova.')
       return
     }
     setErro(traduzir(r?.erro))
@@ -88,99 +106,87 @@ export default function Senha() {
   if (criando && !confirmouIdentidade) {
     return (
       <>
-        <Voltar para={`/p/${pessoa.id}`}>Voltar</Voltar>
-        <section className="cartao-central">
-          <p className="estado-icone" aria-hidden="true">🙋</p>
-          <h1>Você é {pessoa.nome}?</h1>
-          <p>Só continue se esta lista for <strong>sua</strong>. Você vai criar uma senha para que só você possa mexer nela.</p>
-          <div className="pilha-botoes">
+        {barra}
+        <main className="pagina">
+          <section className="painel">
+            <h2 className="painel-titulo">Você é {pessoa.nome}?</h2>
+            <p>Só continue se esta lista for sua.</p>
             <button type="button" className="botao botao-principal botao-largo" onClick={() => setConfirmouIdentidade(true)}>
               Sim, sou {pessoa.nome}
             </button>
-            <button type="button" className="botao botao-secundario botao-largo" onClick={() => navigate('/')}>
+            <button type="button" className="botao botao-contorno botao-largo" onClick={() => navigate('/')}>
               Não, voltar
             </button>
-          </div>
-        </section>
+          </section>
+        </main>
       </>
     )
   }
 
   return (
     <>
-      <Voltar para={`/p/${pessoa.id}`}>Voltar</Voltar>
-      <form className="cartao-central" onSubmit={aoEnviar} noValidate>
-        <p className="estado-icone" aria-hidden="true">🔒</p>
-        {criando ? (
-          <>
-            <h1>Crie sua senha</h1>
-            <p>Escolha <strong>4 números</strong> fáceis de lembrar. <strong>Anote</strong> em algum lugar para não esquecer.</p>
-          </>
-        ) : (
-          <>
-            <h1>Olá, {pessoa.nome}!</h1>
-            <p>Digite sua senha de <strong>4 números</strong> para editar sua lista.</p>
-          </>
-        )}
+      {barra}
+      <main className="pagina">
+        <form className="painel" onSubmit={aoEnviar} noValidate>
+          {criando ? (
+            <>
+              <h2 className="painel-titulo">Crie sua senha</h2>
+              <p>São 4 números. Anote: nem o Papai Noel vai lembrar por você.</p>
+            </>
+          ) : (
+            <>
+              <h2 className="painel-titulo">Oi, {pessoa.nome}!</h2>
+              <p>Digite sua senha de 4 números.</p>
+            </>
+          )}
 
-        {participante && (
-          <p className="nota">Neste aparelho, você está como <strong>{participante.nome}</strong>. Ao continuar, vai trocar para {pessoa.nome}.</p>
-        )}
+          {participante && (
+            <p className="nota">
+              <Icone nome="info" /> <span>Agora você está como <strong>{participante.nome}</strong>. Vai trocar para {pessoa.nome}.</span>
+            </p>
+          )}
 
-        <CampoSenha
-          id="senha"
-          ref={primeiroCampo}
-          rotulo={criando ? 'Nova senha (4 números)' : 'Senha (4 números)'}
-          valor={senha}
-          aoMudar={setSenha}
-          oculto={!mostrar}
-        />
-        {criando && (
-          <CampoSenha
-            id="senha2"
-            rotulo="Repita a mesma senha"
-            valor={senha2}
-            aoMudar={setSenha2}
-            oculto={!mostrar}
-          />
-        )}
+          <CampoSenha id="senha" ref={primeiroCampo} rotulo={criando ? 'Senha' : 'Sua senha'} valor={senha} aoMudar={setSenha} oculto={!mostrar} />
+          {criando && (
+            <CampoSenha id="senha2" rotulo="Repita a senha" valor={senha2} aoMudar={setSenha2} oculto={!mostrar} />
+          )}
 
-        <label className="caixa-marcar">
-          <input type="checkbox" checked={mostrar} onChange={(e) => setMostrar(e.target.checked)} />
-          Mostrar os números
-        </label>
+          <label className="caixa-marcar">
+            <input type="checkbox" checked={mostrar} onChange={(e) => setMostrar(e.target.checked)} />
+            Mostrar os números
+          </label>
 
-        {erro && <p className="erro" role="alert">{erro}</p>}
+          {erro && <p className="erro" role="alert">{erro}</p>}
 
-        <button type="submit" className="botao botao-principal botao-largo" disabled={enviando}>
-          {enviando ? 'Aguarde…' : criando ? 'Criar senha e entrar' : 'Entrar'}
-        </button>
+          <button type="submit" className="botao botao-principal botao-largo" disabled={enviando}>
+            {enviando ? 'Só um instante…' : criando ? 'Criar senha e entrar' : 'Entrar'}
+          </button>
 
-        {!criando && (
-          <div className="esqueci">
-            <button type="button" className="botao-texto" onClick={() => setMostrarEsqueci((v) => !v)} aria-expanded={mostrarEsqueci}>
-              Esqueci minha senha
-            </button>
-            {mostrarEsqueci && (
-              <p className="nota">
-                Sem problema! Peça ao <strong>organizador do amigo secreto</strong> para apagar sua senha.
-                Depois, é só voltar aqui e criar uma nova. Seus presentes não serão perdidos.
-              </p>
-            )}
-          </div>
-        )}
-      </form>
+          {!criando && (
+            <div className="esqueci">
+              <button type="button" className="botao-texto" onClick={() => setMostrarEsqueci((v) => !v)} aria-expanded={mostrarEsqueci}>
+                Esqueci a senha
+              </button>
+              {mostrarEsqueci && (
+                <p className="nota">
+                  <Icone nome="info" /> <span>Peça ao organizador para apagar sua senha e crie outra. Seus presentes continuam aqui.</span>
+                </p>
+              )}
+            </div>
+          )}
+        </form>
+      </main>
     </>
   )
 }
 
 const MENSAGENS = {
-  'PIN incorreto': 'Senha errada. Confira os números e tente de novo.',
+  'PIN incorreto': 'Senha errada. Confira e tente de novo.',
   'PIN incorreto. Muitas tentativas: tente de novo em 15 minutos':
-    'Senha errada. Foram muitas tentativas: espere 15 minutos para tentar de novo.',
+    'Senha errada de novo. Espere 15 minutos para tentar outra vez.',
   'Muitas tentativas. Tente de novo em 15 minutos':
-    'Foram muitas tentativas erradas. Espere 15 minutos para tentar de novo.',
-  'PIN ainda não criado': 'Esta pessoa ainda não criou senha. Volte e tente de novo.',
+    'Muitas tentativas erradas. Espere 15 minutos para tentar outra vez.',
+  'PIN ainda não criado': 'Esta pessoa ainda não criou senha.',
   'O PIN deve ter 4 números': 'A senha precisa ter 4 números.',
 }
 
