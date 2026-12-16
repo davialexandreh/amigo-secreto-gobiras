@@ -14,7 +14,6 @@ const CampoSenha = forwardRef(function CampoSenha({ id, rotulo, valor, aoMudar, 
         inputMode="numeric"
         pattern="[0-9]*"
         autoComplete="off"
-        maxLength={4}
         value={valor}
         aria-describedby={dica ? `${id}-dica` : undefined}
         onChange={(e) => aoMudar(e.target.value.replace(/\D/g, '').slice(0, 4))}

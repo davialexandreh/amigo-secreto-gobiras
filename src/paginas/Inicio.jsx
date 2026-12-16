@@ -83,7 +83,7 @@ export default function Inicio() {
                   </span>
                   <span className="cartao-pessoa-nome">{p.nome}</span>
                   <span className="cartao-pessoa-total">
-                    {p.total === 0 ? 'Nenhum presente ainda' : plural(p.total, 'presente', 'presentes')}
+                    {p.total === 0 ? 'Nenhum presente' : plural(p.total, 'presente', 'presentes')}
                   </span>
                   {participante?.id === p.id && <span className="selo">Você</span>}
                 </Link>
