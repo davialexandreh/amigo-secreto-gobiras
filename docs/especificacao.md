@@ -3,7 +3,7 @@
 ## 1. Escopo (decidido)
 
 - Site **só de listas de presentes** (o sorteio foi feito em app externo).
-- **24 participantes pré-cadastrados**: cada pessoa escolhe o próprio nome.
+- **25 participantes pré-cadastrados**: cada pessoa escolhe o próprio nome.
 - **Todos veem todas as listas**; para editar, é preciso o PIN do próprio perfil.
 - **PIN de 4 dígitos criado pela própria pessoa no 1º acesso**; o admin reseta pelo Supabase.
 - Campos do presente: **nome** (obrigatório) + links, tamanho, cor, faixa de preço, prioridade, observações e foto (opcionais).
@@ -71,7 +71,7 @@ O site conversa direto com o Supabase (`supabase-js` + chave pública). A segura
 | created_at / updated_at | timestamptz | default `now()`; `updated_at` por trigger |
 
 ### Participantes (seed)
-Valdemar, Renan, Francielle, Francini, Fernando, Mara, Murilo, Neneca, Beatriz, Gilmara, Seu João, Fernanda, Gilson, Biel, Juninho, Lúcia, Jullya, Mayara, Arleide, Davi, Aline, Flavio, Carolina, Acsa.
+Valdemar, Renan, Francielle, Francini, Fernando, Mara, Murilo, Neneca, Beatriz, Gilmara, Seu João, Fernanda, Gilson, Biel, Juninho, Lúcia, Jullya, Mayara, Arleide, Davi, Aline, Flavio, Carolina, Acsa, Cristina (adicionada depois, em migration própria).
 
 ## 5. Funções (RPC)
 

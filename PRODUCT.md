@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Os 24 participantes do Amigo Secreto da família Gobiras, de crianças/jovens a idosos, vários com pouca familiaridade com o mundo digital. Acessam pelo link enviado no grupo da família, quase sempre pelo celular. Dois trabalhos: (1) ver o que o seu amigo secreto quer ganhar; (2) montar a própria lista de desejos.
+Os 25 participantes do Amigo Secreto da família Gobiras, de crianças/jovens a idosos, vários com pouca familiaridade com o mundo digital. Acessam pelo link enviado no grupo da família, quase sempre pelo celular. Dois trabalhos: (1) ver o que o seu amigo secreto quer ganhar; (2) montar a própria lista de desejos.
 
 ## Product Purpose
 
@@ -27,7 +27,7 @@ Feito para uma família específica: nomes já cadastrados, sem cadastro nem e-m
 
 ## Capabilities and Constraints
 
-- 24 participantes pré-cadastrados (Valdemar, Renan, Francielle, Francini, Fernando, Mara, Murilo, Neneca, Beatriz, Gilmara, Seu João, Fernanda, Gilson, Biel, Juninho, Lúcia, Jullya, Mayara, Arleide, Davi, Aline, Flavio, Carolina, Acsa).
+- 25 participantes pré-cadastrados (Valdemar, Renan, Francielle, Francini, Fernando, Mara, Murilo, Neneca, Beatriz, Gilmara, Seu João, Fernanda, Gilson, Biel, Juninho, Lúcia, Jullya, Mayara, Arleide, Davi, Aline, Flavio, Carolina, Acsa, Cristina).
 - Presente: nome (obrigatório), links, tamanho, cor, faixa de preço, prioridade (alta/média/baixa), observações, foto.
 - Editar exige a senha de 4 números do perfil; 5 erros bloqueiam por 15 minutos; sessão de 7 dias no aparelho.
 - Stack existente: React + Vite (HashRouter), Supabase (Postgres, RLS, Storage), GitHub Pages.
